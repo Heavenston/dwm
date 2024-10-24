@@ -236,6 +236,7 @@ static void spawn(const Arg *arg);
 static Monitor *systraytomon(Monitor *m);
 static void tag(const Arg *arg);
 static void tagmon(const Arg *arg);
+static void swapmon();
 static void tile(Monitor *m);
 static void togglebar(const Arg *arg);
 static void togglefloating(const Arg *arg);
@@ -1913,6 +1914,43 @@ tagmon(const Arg *arg)
 	if (!selmon->sel || !mons->next)
 		return;
 	sendmon(selmon->sel, dirtomon(arg->i));
+}
+
+void swapmon()
+{
+	if (!mons->next)
+		return;
+	Monitor *f = mons;
+	Monitor *s = mons->next;
+
+	Client *was_selected = selmon->sel;
+
+	SWAP(f->ltsymbol, s->ltsymbol);
+	SWAP(f->nmaster, s->nmaster);
+	SWAP(f->mfact, s->mfact);
+
+	SWAP(f->seltags, s->seltags);
+	SWAP(f->sellt, s->sellt);
+	SWAP(f->tagset, s->tagset);
+
+	SWAP(f->clients, s->clients);
+	SWAP(f->sel, s->sel);
+	SWAP(f->stack, s->stack);
+	SWAP(f->lt, s->lt);
+	SWAP(f->pertag, s->pertag);
+
+	for (Client *c = f->clients; c; c = c->next)
+		c->mon = f;
+	for (Client *c = s->clients; c; c = c->next)
+		c->mon = s;
+
+	if (selmon == f)
+		selmon = s;
+	if (selmon == s)
+		selmon = f;
+
+	arrange(NULL);
+	focus(was_selected);
 }
 
 void

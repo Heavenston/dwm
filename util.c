@@ -34,3 +34,12 @@ ecalloc(size_t nmemb, size_t size)
 		die("calloc:");
 	return p;
 }
+
+void swap(void *a, void *b, size_t size)
+{
+	void *pa = ecalloc(1, size);
+	memcpy(pa, a, size);
+	memcpy(a, b, size);
+	memcpy(b, pa, size);
+	free(pa);
+}
